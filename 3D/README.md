@@ -6,8 +6,12 @@
 </p>
 
 STL Format
-- kohs cube-male.stl - Print 16 of these per set of cubes (recommended color white)
-- kohs cube-female.stl - Print 48 of these per set of cubes (in each of the remaining 3 non-male colors - 16 per color)
+- 4x4 array's of color sections for 1 color printing and manual glue assembly.
+    - kohs cube-blue 16.stl  
+    - kohs cube-ref 16.stl   
+    - kohs cube-white 16.stl
+    - kohs cube-yellow 16.stl
+        - Start assembly with the white part, and arrange the other parts so you have a red/white diagonal and a blue/yellow diagonal on opposite faces
 - kohs trays.stl - A set of trays to aid game play.
 
 
