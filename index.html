@@ -77,7 +77,7 @@ body {
   .roll-wrap {
     margin: 0.6rem 0 1.2rem;
   }
-  #rollBtn {
+  #playBtn {
     font-size: clamp(2.2rem, 10vw, 3.2rem);
     padding: 0.4rem 1.4rem;
     border-radius: 16px;
@@ -105,6 +105,7 @@ body {
     <select id="setSelect"></select>
   </label>
   <button id="backBtn">◀ Back</button>
+  <button id="rollBtn" title="Roll">🎲🎲</button>
   <button id="nextBtn">Next ▶</button>
 </div>
 
@@ -114,8 +115,44 @@ body {
 <div id="caption">Diagram 1 of 1</div>
 
 <div class="roll-wrap">
-  <button id="rollBtn" title="Roll">🎲🎲</button>
+  <button id="playBtn">🧠 Play</button>
 </div>
+
+<div id="playMode" style="display:none; max-width:700px; margin:0 auto; text-align:center;">
+
+  <!-- Target + Instructions Row -->
+  <div style="display:flex; justify-content:center; align-items:flex-start; gap:20px; margin-bottom:12px;">
+
+    <canvas id="targetSmall" width="120" height="120"
+      style="border:1px solid #ccc; background:#fff;">
+    </canvas>
+
+    <div style="text-align:left; max-width:300px;">
+      <h4 style="margin:0 0 8px 0;">Instructions</h4>
+      <ul style="margin:0; padding-left:20px;">
+        <li>Drag on the blocks below to match this pattern.</li>
+        <li>Drag up or down to change the block's face.</li>
+        <li>Drag left or right to turn a diagonal block in place.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- Main Build Area -->
+    <canvas id="buildCanvas" width="480" height="480"
+      style="border:1px solid #ccc; background:#fff;">
+    </canvas>
+  
+  <div style="margin-top:12px; text-align:center;">
+    <button id="playBackBtn">◀ Back</button>
+    <span id="timerDisplay"
+      style="margin-left:16px; font-size:1.3rem; font-weight:600;">
+      00:00.0
+    </span>
+  </div>
+
+</div>
+
 
 <div style="
     padding:20px;
@@ -152,29 +189,27 @@ body {
 
 /*
 const LIBRARY = [
-  
 ['Level 1', ['f=none 0%', ['w', 'b'], ['r', 'b']], ['f=none 0%', ['r', 'r'], ['w', 'w']], ['f=none 0%', ['y', 'w'], ['y', 'b']], ['f=none 0%', ['b', 'b'], ['b', 'r']], ['f=none 0%', ['r', 'y'], ['b', 'b']]],
-  
 ['Level 2', ['f=horz 20%', ['r//w', 'r//w'], ['w', 'w']], ['f=horz 20%', ['b\\y', 'b\\y'], ['y', 'y']], ['f=horz 20%', ['y', 'y'], ['r\\w', 'r\\w']], ['f=vert 20%', ['r', 'b\\y'], ['r', 'b\\y']], ['f=vert 20%', ['b', 'r\\w'], ['b', 'r\\w']]],
-  
 ['Level 3', ['f=diag 50%', ['r//w', 'b\\y'], ['y\\b', 'y']], ['f=diag 50%', ['r', 'r'], ['r', 'r//w']], ['f=diag 50%', ['b//y', 'r\\w'], ['w\\r', 'b//y']], ['f=diag 50%', ['b', 'b'], ['b', 'b//y']], ['f=diag 50%', ['b//y', 'r\\w'], ['w\\r', 'w']]],
-  
 ['Level 4', ['f=quad 50%', ['r\\w', 'b', 'r\\w'], ['y', 'y', 'y'], ['r\\w', 'b', 'w\\r']], ['f=quad 50%', ['r', 'r', 'r'], ['r//w', 'w', 'w//r'], ['r', 'r', 'r']], ['f=quad 50%', ['b\\y', 'b//y', 'b\\y'], ['b//y', 'r', 'y//b'], ['b\\y', 'y//b', 'y\\b']], ['f=quad 50%', ['b', 'b', 'b'], ['b//y', 'w', 'y//b'], ['b', 'b', 'b']], ['f=quad 50%', ['b\\y', 'b\\y', 'b\\y'], ['b\\y', 'w', 'y\\b'], ['b\\y', 'y\\b', 'y\\b']]],
-  
 ['Level 5', ['f=horz 50%', ['w', 'b\\y', 'w'], ['y', 'y', 'y'], ['r\\w', 'b\\y', 'r\\w']], ['f=horz 50%', ['r//w', 'w', 'r//w'], ['r\\w', 'b', 'r\\w'], ['b\\y', 'b//y', 'b\\y']], ['f=vert 50%', ['b\\y', 'r\\w', 'b'], ['r//w', 'b', 'b'], ['b\\y', 'r\\w', 'b']], ['f=vert 50%', ['b', 'b//y', 'w'], ['b\\y', 'b', 'y'], ['b', 'b//y', 'w']], ['f=horz 50%', ['b\\y', 'b\\y', 'b\\y'], ['b\\y', 'w', 'b\\y'], ['r\\w', 'w', 'r\\w']]],
-  
 ['Level 6', ['f=diag 50%', ['r//w', 'b\\y', 'y'], ['y\\b', 'b//y', 'r\\w'], ['y', 'w\\r', 'b//y']], ['f=diag 50%', ['r', 'r', 'r//w'], ['r', 'r//w', 'b'], ['r//w', 'b', 'b//y']], ['f=diag 50%', ['b//y', 'r\\w', 'b//y'], ['w\\r', 'r', 'b//y'], ['b//y', 'b//y', 'b']], ['f=diag 50%', ['b', 'b', 'b//y'], ['b', 'w', 'b\\y'], ['b//y', 'y\\b', 'b']], ['f=diag 50%', ['b//y', 'r\\w', 'w'], ['w\\r', 'b//y', 'w'], ['w', 'w', 'r//w']]],
-  
 ['Level 7', ['f=quad 50%', ['r\\w', 'y', 'b', 'r\\w'], ['b', 'y//b', 'b//y', 'b'], ['b\\y', 'b//y', 'w', 'b'], ['r\\w', 'y', 'y', 'w\\r']], ['f=quad 50%', ['r', 'r//w', 'r', 'r'], ['b//y', 'b', 'b', 'y//b'], ['r\\w', 'b', 'w', 'b//y'], ['r', 'w//r', 'r//w', 'r']], ['f=quad 50%', ['b\\y', 'b//y', 'b//y', 'b\\y'], ['r\\w', 'y//b', 'b//y', 'w\\r'], ['r', 'b//y', 'r//w', 'r\\w'], ['b\\y', 'y//b', 'b//y', 'y\\b']], ['f=quad 50%', ['b', 'b//y', 'b', 'b'], ['y', 'w', 'w', 'y'], ['w', 'w', 'r//w', 'y'], ['b', 'y//b', 'b//y', 'b']], ['f=quad 50%', ['b\\y', 'b\\y', 'b\\y', 'b\\y'], ['w', 'w', 'w', 'w'], ['w', 'w', 'r\\w', 'w'], ['b\\y', 'y\\b', 'b\\y', 'y\\b']]],
-  
 ['Level 8', ['f=horz 50%', ['w', 'b\\y', 'b\\y', 'w'], ['y', 'b\\y', 'b\\y', 'y'], ['r', 'b\\y', 'b\\y', 'r'], ['b', 'w', 'w', 'b']], ['f=horz 50%', ['r//w', 'w', 'w', 'r//w'], ['r\\w', 'b\\y', 'b\\y', 'r\\w'], ['b', 'b//y', 'b//y', 'b'], ['w', 'b', 'b', 'w']], ['f=vert 50%', ['b\\y', 'r\\w', 'b', 'r//w'], ['b//y', 'b', 'r\\w', 'r//w'], ['b//y', 'b', 'r\\w', 'r//w'], ['b\\y', 'r\\w', 'b', 'r//w']], ['f=vert 50%', ['b', 'b//y', 'w', 'b\\y'], ['b', 'y', 'r//w', 'w'], ['b', 'y', 'r//w', 'w'], ['b', 'b//y', 'w', 'b\\y']], ['f=horz 50%', ['b\\y', 'b\\y', 'b\\y', 'b\\y'], ['b\\y', 'w', 'w', 'b\\y'], ['r\\w', 'w', 'w', 'r\\w'], ['w', 'r\\w', 'r\\w', 'w']]],
-  
 ['Level 9', ['f=diag 50%', ['r//w', 'b\\y', 'y', 'b\\y'], ['y\\b', 'r', 'b\\y', 'b'], ['y', 'y\\b', 'w', 'b//y'], ['y\\b', 'b', 'b//y', 'r//w']], ['f=diag 50%', ['r', 'r', 'r//w', 'r\\w'], ['r', 'b//y', 'b\\y', 'b//y'], ['r//w', 'y\\b', 'w', 'b'], ['w\\r', 'b//y', 'b', 'b//y']], ['f=diag 50%', ['b//y', 'r\\w', 'b//y', 'r'], ['w\\r', 'b//y', 'b', 'r\\w'], ['b//y', 'b', 'r//w', 'r'], ['r', 'w\\r', 'r', 'b//y']], ['f=diag 50%', ['b', 'b', 'b//y', 'w'], ['b', 'b//y', 'b\\y', 'r//w'], ['b//y', 'y\\b', 'w', 'r\\w'], ['w', 'r//w', 'w\\r', 'r']], ['f=diag 50%', ['b//y', 'r\\w', 'w', 'b\\y'], ['w\\r', 'r//w', 'r//w', 'r\\w'], ['w', 'r//w', 'w', 'y'], ['y\\b', 'w\\r', 'y', 'b//y']]]
 ];
 */
 
 
-const COLORS = { r: "#c81e1e", w: "#ffffff", b: "#1432a0", y: "#ffe028" };
+// ---------- Colors & face drawing ----------
+const COLORS = {
+  r: "#c81e1e",
+  w: "#ffffff",
+  b: "#1432a0",
+  y: "#ffe028",
+  g: "#e8e8e8"   // light grey (unused in current play mode, kept for completeness)
+};
 
 function parseFace(code) {
   if (typeof code !== "string") return { c1: "#ccc", c2: null, dir: null };
@@ -213,66 +248,345 @@ function drawFace(ctx, x, y, size, code) {
   }
 }
 
-function renderPattern(design) {
+// ---------- Layout & rendering ----------
+// Cell size so a tilted gridSpan×gridSpan fills ~95% of the canvas width
+function getCellSize(canvasWidth, gridSpan = 4, scale = 1) {
+  const span = Math.max(1, gridSpan);
+  return Math.floor((0.95 * canvasWidth) / (span * Math.sqrt(2)) * scale);
+}
+
+function getLayout(canvas, n, m, scale = 1) {
+  const gridSpan = Math.max(n, m, 1);
+  const cell = getCellSize(canvas.width, gridSpan, scale);
+  const totalW = m * cell;
+  const totalH = n * cell;
+  const ox = Math.floor((canvas.width - totalW) / 2);
+  const oy = Math.floor((canvas.height - totalH) / 2);
+  return { cell, totalW, totalH, ox, oy, gridSpan };
+}
+
+function renderPattern(design, scale = 1, canvas = document.getElementById("c")) {
+  if (!canvas || !design) return;
   const flag = (design[0] || "").toString();
   const rows = design.slice(1);
+  if (!rows.length) return;
 
   const noBorder = flag.includes("noborder");
   const isDiag = flag.includes("diag");
   const isTilt = flag.includes("tilt");
   const tilt45 = isDiag || isTilt;
 
-  const canvas = document.getElementById("c");
   const ctx = canvas.getContext("2d");
   const n = rows.length;
   const m = Math.max(...rows.map(r => r.length), 1);
-
-  // Integer face size: 4×4 rotated 45° fills 95% of available width
-  const availableWidth = canvas.width;
-  const cell = Math.floor((0.95 * availableWidth) / (4 * Math.sqrt(2)));
+  const layout = getLayout(canvas, n, m, scale);
+  const { cell, totalW, totalH, ox, oy } = layout;
+  const expand = tilt45 ? 0.7 : 0;
 
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  const totalW = m * cell;
-  const totalH = n * cell;
-  const ox = Math.floor((canvas.width - totalW) / 2);
-  const oy = Math.floor((canvas.height - totalH) / 2);
-
-  // Small overdraw only when tilted, to cover anti-aliased gaps
-  const expand = tilt45 ? 0.7 : 0;
 
   ctx.save();
   if (tilt45) {
     const cx = canvas.width / 2;
     const cy = canvas.height / 2;
     ctx.translate(cx, cy);
-    // diag = +45°, tilt = −45°
     ctx.rotate(isDiag ? Math.PI / 4 : -Math.PI / 4);
     ctx.translate(-cx, -cy);
   }
 
   for (let i = 0; i < n; i++) {
-    for (let j = 0; j < rows[i].length; j++) {
-      drawFace(
-        ctx,
-        ox + j * cell - expand / 2,
-        oy + i * cell - expand / 2,
-        cell + expand,
-        rows[i][j]
-      );
+    for (let j = 0; j < (rows[i] || []).length; j++) {
+      drawFace(ctx, ox + j * cell - expand / 2, oy + i * cell - expand / 2, cell + expand, rows[i][j]);
     }
   }
 
   if (!noBorder) {
     ctx.strokeStyle = "#000";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = Math.max(1, Math.round(cell * 0.015));
     ctx.strokeRect(ox - 1, oy - 1, totalW + 2, totalH + 2);
   }
-
   ctx.restore();
 }
 
+// ---------- Face cycling helpers ----------
+const SOLID_CYCLE = ["r", "w", "b", "y"];
+const DIAG_RW = ["r//w", "w\\r", "w//r", "r\\w"];
+const DIAG_BY = ["b//y", "y\\b", "y//b", "b\\y"];
+const SIX_FACES = ["r", "w", "b", "y", "r//w", "b//y"];
+
+function isDiagonal(code) {
+  return code && (code.includes("//") || code.includes("\\"));
+}
+
+function rotateCode(code, dir = 1) {
+  if (!isDiagonal(code)) return code;
+  const cycle = [...DIAG_RW, ...DIAG_BY];
+  const idx = cycle.indexOf(code);
+  if (idx === -1) return code;
+  const group = idx < 4 ? 0 : 4;
+  const local = (idx - group + dir + 4) % 4;
+  return cycle[group + local];
+}
+
+function nextOf6(code) {
+  const i = SIX_FACES.indexOf(code);
+  return SIX_FACES[(i === -1 ? 0 : i + 1) % 6];
+}
+
+function cycleSolid(code) {
+  const i = SOLID_CYCLE.indexOf(code);
+  return SOLID_CYCLE[(i === -1 ? 0 : i + 1) % 4];
+}
+
+function applyHorizontal(code) {
+  //return isDiagonal(code) ? rotateCode(code, 1) : cycleSolid(code);
+  return isDiagonal(code) ? rotateCode(code, 1) : code; // do not cycle solids
+}
+
+function randomFace() {
+  const all = [...SOLID_CYCLE, ...DIAG_RW, ...DIAG_BY];
+  return all[Math.floor(Math.random() * all.length)];
+}
+
+function fillRandomBuild(n, m, flag) {
+  const rows = Array.from({ length: n }, () =>
+    Array.from({ length: m }, () => randomFace())
+  );
+  return [flag, ...rows];
+}
+
+// ---------- Play-mode state ----------
+let playActive = false;
+let playTimerId = null;
+let playStart = 0;
+let currentTargetDesign = null;
+let currentTargetRows = null;
+let buildDesign = null;
+let playTilt = false;
+let playTiltDir = 1;
+
+// Drag state for live ring updates
+//let pointerStart = null;
+//let dragAxis = null;       // "v" | "h" once locked
+//let dragOriginal = null;   // face under the start point
+//let dragCell = null;       // {r, c}
+
+function canvasToCell(canvas, clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const x = (clientX - rect.left) * (canvas.width / rect.width);
+  const y = (clientY - rect.top) * (canvas.height / rect.height);
+
+  let px = x, py = y;
+  if (playTilt) {
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    const ang = -playTiltDir * Math.PI / 4;
+    const dx = x - cx, dy = y - cy;
+    px = cx + dx * Math.cos(ang) - dy * Math.sin(ang);
+    py = cy + dx * Math.sin(ang) + dy * Math.cos(ang);
+  }
+
+  const n = buildDesign.length - 1;
+  const m = buildDesign[1].length;
+  const { cell, ox, oy } = getLayout(canvas, n, m, 1);
+  const c = Math.floor((px - ox) / cell);
+  const r = Math.floor((py - oy) / cell);
+  if (r < 0 || r >= n || c < 0 || c >= m) return null;
+  return { r, c };
+}
+
+function setBuildCell(r, c, code) {
+  buildDesign[r + 1][c] = code || "g";
+  renderBuild();
+  checkComplete();
+}
+
+function checkComplete() {
+  if (!currentTargetRows || !buildDesign) return;
+  const rows = buildDesign.slice(1);
+  for (let i = 0; i < currentTargetRows.length; i++) {
+    for (let j = 0; j < currentTargetRows[i].length; j++) {
+      if (rows[i][j] !== currentTargetRows[i][j]) return;
+    }
+  }
+  stopPlayTimer();
+  document.getElementById("timerDisplay").style.color = "#238636";
+}
+
+function startPlayTimer() {
+  playStart = performance.now();
+  document.getElementById("timerDisplay").style.color = "";
+  playTimerId = setInterval(() => {
+    const elapsed = (performance.now() - playStart) / 1000;
+    const mm = Math.floor(elapsed / 60);
+    const ss = (elapsed % 60).toFixed(1);
+    document.getElementById("timerDisplay").textContent =
+      `${String(mm).padStart(2, "0")}:${ss.padStart(4, "0")}`;
+  }, 100);
+}
+
+function stopPlayTimer() {
+  if (playTimerId) clearInterval(playTimerId);
+  playTimerId = null;
+}
+
+function sizePlayCanvas(canvas, fraction = 0.75) {
+  const avail = Math.min(window.innerWidth * 0.92, 520);
+  const display = Math.floor(avail * fraction);
+  canvas.width = canvas.height = display;
+  canvas.style.width = display + "px";
+}
+
+function renderSmallTarget(design) {
+  renderPattern(design, 1, document.getElementById("targetSmall"));
+}
+
+function renderBuild() {
+  renderPattern(buildDesign, 1, document.getElementById("buildCanvas"));
+}
+
+function enterPlay() {
+  const designs = getDesigns();
+  if (!designs.length) return;
+  const design = designs[currentIndex];
+  currentTargetDesign = design;
+  currentTargetRows = design.slice(1);
+
+  const flag = (design[0] || "").toString();
+  playTilt = flag.includes("diag") || flag.includes("tilt");
+  playTiltDir = flag.includes("diag") ? 1 : -1;
+
+  const n = currentTargetRows.length;
+  const m = Math.max(...currentTargetRows.map(r => r.length), 1);
+  buildDesign = fillRandomBuild(n, m, flag);
+
+  document.querySelector(".top-controls").style.display = "none";
+  document.getElementById("canvas-wrap").style.display = "none";
+  document.getElementById("caption").style.display = "none";
+  document.querySelector(".roll-wrap").style.display = "none";
+  document.getElementById("playMode").style.display = "block";
+  playActive = true;
+
+  sizePlayCanvas(document.getElementById("targetSmall"), 0.35); // smaller target
+  sizePlayCanvas(document.getElementById("buildCanvas"), 0.75);
+  renderSmallTarget(design);
+  renderBuild();
+  startPlayTimer();
+}
+
+function exitPlay() {
+  playActive = false;
+  stopPlayTimer();
+  document.getElementById("playMode").style.display = "none";
+  document.querySelector(".top-controls").style.display = "";
+  document.getElementById("canvas-wrap").style.display = "";
+  document.getElementById("caption").style.display = "";
+  document.querySelector(".roll-wrap").style.display = "";
+  showCurrent();
+}
+
+// ---------- Live independent H/V dragging ----------
+const buildCanvas = document.getElementById("buildCanvas");
+
+let pointerStart = null;
+let dragOriginal = null;
+let dragCell = null;
+let activePointerId = null;
+
+function clearDragState() {
+  pointerStart = null;
+  dragOriginal = null;
+  dragCell = null;
+  activePointerId = null;
+}
+
+function applyDragSteps(dx, dy) {
+  if (!dragCell || dragOriginal == null) return;
+  const layout = getLayout(buildCanvas, buildDesign.length - 1, buildDesign[1].length, 1);
+  const half = layout.cell / 2;
+  const stepsV = Math.floor(Math.abs(dy) / half);
+  const stepsH = Math.floor(Math.abs(dx) / half);
+
+  let code = dragOriginal;
+  for (let i = 0; i < stepsV; i++) code = nextOf6(code);
+  for (let i = 0; i < stepsH; i++) code = applyHorizontal(code);
+  setBuildCell(dragCell.r, dragCell.c, code);
+}
+
+buildCanvas.addEventListener("pointerdown", e => {
+  if (!playActive || e.button !== 0) return;          // left button only for drags
+  const cellInfo = canvasToCell(buildCanvas, e.clientX, e.clientY);
+  if (!cellInfo) return;
+
+  pointerStart = { x: e.clientX, y: e.clientY };
+  dragCell = cellInfo;
+  dragOriginal = buildDesign[cellInfo.r + 1][cellInfo.c];
+  activePointerId = e.pointerId;
+  buildCanvas.setPointerCapture(e.pointerId);         // guarantees we receive pointerup
+});
+
+buildCanvas.addEventListener("pointermove", e => {
+  if (!pointerStart || e.pointerId !== activePointerId) return;
+  const dx = e.clientX - pointerStart.x;
+  const dy = e.clientY - pointerStart.y;
+  applyDragSteps(dx, dy);
+});
+
+function endDrag(e) {
+  if (!pointerStart || (e && e.pointerId !== activePointerId)) return;
+
+  // Pure click (almost no movement)
+  if (dragCell && Math.hypot(e.clientX - pointerStart.x, e.clientY - pointerStart.y) < 8) {
+    const newCode = (e.button === 2)
+      ? applyHorizontal(dragOriginal)
+      : nextOf6(dragOriginal);
+    setBuildCell(dragCell.r, dragCell.c, newCode);
+  }
+  // otherwise the last pointermove already wrote the correct H+V step counts
+
+  if (activePointerId != null) {
+    try { buildCanvas.releasePointerCapture(activePointerId); } catch (_) {}
+  }
+  clearDragState();
+}
+
+buildCanvas.addEventListener("pointerup", endDrag);
+buildCanvas.addEventListener("pointercancel", endDrag);
+// Safety net: also catch release outside the canvas
+window.addEventListener("pointerup", endDrag);
+window.addEventListener("pointercancel", endDrag);
+
+buildCanvas.addEventListener("contextmenu", e => {
+  e.preventDefault();
+  // right-click = single horizontal step (even if a drag was active)
+  if (dragCell && dragOriginal != null) {
+    setBuildCell(dragCell.r, dragCell.c, applyHorizontal(dragOriginal));
+  }
+  clearDragState();
+});
+
+
+
+document.getElementById("playBtn").onclick = enterPlay;
+document.getElementById("playBackBtn").onclick = exitPlay;
+
+//// Swipe-up to exit play mode
+//let playTouchStartY = 0;
+//document.addEventListener("touchstart", e => {
+//  if (!playActive) return;
+//  playTouchStartY = e.touches[0].clientY;
+//}, { passive: true });
+//document.addEventListener("touchend", e => {
+//  if (!playActive) return;
+//  if (e.changedTouches[0].clientY - playTouchStartY < -70) exitPlay();
+//}, { passive: true });
+
+
+
+
+
+// ---------- Browse-mode UI (unchanged) ----------
+// ... bellDing, getDesigns, showCurrent, setSelect, back/roll/next buttons, showCurrent() ...
 
 // ---------- Bell ding ----------
 let audioCtx = null;

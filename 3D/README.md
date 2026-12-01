@@ -8,7 +8,7 @@
 STL Format
 - 4x4 array's of color sections for 1 color printing and manual glue assembly.
     - kohs cube-blue 16.stl  
-    - kohs cube-ref 16.stl   
+    - kohs cube-red 16.stl   
     - kohs cube-white 16.stl
     - kohs cube-yellow 16.stl
         - Start assembly with the white part, and arrange the other parts so you have a red/white diagonal and a blue/yellow diagonal on opposite faces
