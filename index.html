@@ -5,98 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kohs Block Design Library</title>
 
-
 <link rel="icon" href="/Kohs/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="/Kohs/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/Kohs/favicon-16x16.png">
-
 <link rel="apple-touch-icon" sizes="180x180" href="/Kohs/apple-touch-icon.png">
-
 <link rel="manifest" href="/Kohs/site.webmanifest">
 
-  
 <style>
-  :root {
-    --btn-bg: #fff;
-    --btn-border: #ccc;
-    --accent: #1432a0;
-  }
+  :root { --btn-bg: #fff; --btn-border: #ccc; --accent: #1432a0; }
   * { box-sizing: border-box; }
   body {
     font-family: system-ui, -apple-system, sans-serif;
-    margin: 0;
-    padding: 0.75rem;
-    background: #f7f7f7;
-    text-align: center;
-    min-height: 100vh;
+    margin: 0; padding: 0.75rem; background: #f7f7f7;
+    text-align: center; min-height: 100vh; touch-action: pan-y;
   }
-
-body {
-    touch-action: pan-y;
-}
-
-  
-  h1 {
-    margin: 0.4rem 0 0.8rem;
-    font-size: clamp(1.4rem, 5vw, 2rem);
-  }
+  h1 { margin: 0.4rem 0 0.8rem; font-size: clamp(1.4rem, 5vw, 2rem); }
   .top-controls {
-    display: flex;
-    gap: 0.6rem;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-bottom: 0.8rem;
+    display: flex; gap: 0.6rem; justify-content: center; align-items: center;
+    flex-wrap: wrap; margin-bottom: 0.8rem;
   }
   select, button {
-    font-size: 1rem;
-    padding: 0.5rem 0.9rem;
-    border: 1px solid var(--btn-border);
-    border-radius: 8px;
-    background: var(--btn-bg);
-    cursor: pointer;
+    font-size: 1rem; padding: 0.5rem 0.9rem; border: 1px solid var(--btn-border);
+    border-radius: 8px; background: var(--btn-bg); cursor: pointer;
   }
   select { min-width: 8rem; }
-  #canvas-wrap {
-    width: min(92vw, 520px);
-    margin: 0 auto;
-  }
+  #canvas-wrap { width: min(92vw, 520px); margin: 0 auto; }
   canvas {
-    width: 100%;
-    height: auto;
-    background: white;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    display: block;
+    width: 100%; height: auto; background: white; border: 1px solid #ccc;
+    border-radius: 6px; display: block;
   }
-  #caption {
-    font-size: clamp(1rem, 3.5vw, 1.15rem);
-    margin: 0.5rem 0 0.8rem;
-    font-weight: 500;
-  }
-  .roll-wrap {
-    margin: 0.6rem 0 1.2rem;
-  }
+  #caption { font-size: clamp(1rem, 3.5vw, 1.15rem); margin: 0.5rem 0 0.8rem; font-weight: 500; }
+  .roll-wrap { margin: 0.6rem 0 1.2rem; }
   #playBtn {
-    font-size: clamp(2.2rem, 10vw, 3.2rem);
-    padding: 0.4rem 1.4rem;
-    border-radius: 16px;
-    border: 2px solid var(--accent);
-    background: #fff;
-    line-height: 1;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    font-size: clamp(2.2rem, 10vw, 3.2rem); padding: 0.4rem 1.4rem;
+    border-radius: 16px; border: 2px solid var(--accent); background: #fff;
+    line-height: 1; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
   }
-  
-  #buildCanvas {
-    touch-action: none;          /* critical for mobile */
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-  }
-  
-  #rollBtn:active {
-    transform: scale(0.96);
-  }
+  #buildCanvas { touch-action: none; user-select: none; -webkit-user-select: none; }
   @media (max-width: 480px) {
     .top-controls { gap: 0.4rem; }
     select, button { padding: 0.45rem 0.7rem; font-size: 0.95rem; }
@@ -106,35 +51,23 @@ body {
 <body>
 <h1>
   <img src="favicon-32x32.png" alt="" style="height:1.2em; vertical-align:middle; margin-right:8px;">
-  Kohs Block Design Library</h1>
+  Kohs Block Design Library
+</h1>
 
 <div class="top-controls">
-  <label>Level:
-    <select id="setSelect"></select>
-  </label>
+  <label>Level: <select id="setSelect"></select></label>
   <button id="backBtn">◀ Back</button>
   <button id="rollBtn" title="Roll">🎲🎲</button>
   <button id="nextBtn">Next ▶</button>
 </div>
 
-<div id="canvas-wrap">
-  <canvas id="c" width="480" height="480"></canvas>
-</div>
+<div id="canvas-wrap"><canvas id="c" width="480" height="480"></canvas></div>
 <div id="caption">Diagram 1 of 1</div>
-
-<div class="roll-wrap">
-  <button id="playBtn">🧠 Play</button>
-</div>
+<div class="roll-wrap"><button id="playBtn">🧠 Play</button></div>
 
 <div id="playMode" style="display:none; max-width:700px; margin:0 auto; text-align:center;">
-
-  <!-- Target + Instructions Row -->
   <div style="display:flex; justify-content:center; align-items:flex-start; gap:20px; margin-bottom:12px;">
-
-    <canvas id="targetSmall" width="120" height="120"
-      style="border:1px solid #ccc; background:#fff;">
-    </canvas>
-
+    <canvas id="targetSmall" width="120" height="120" style="border:1px solid #ccc; background:#fff;"></canvas>
     <div style="text-align:left; max-width:300px;">
       <h4 style="margin:0 0 8px 0;">Instructions</h4>
       <ul style="margin:0; padding-left:20px;">
@@ -143,191 +76,111 @@ body {
         <li>Drag left or right to turn a diagonal block in place.</li>
       </ul>
     </div>
-
   </div>
-
-  <!-- Main Build Area -->
-    <canvas id="buildCanvas" width="480" height="480"
-      style="border:1px solid #ccc; background:#fff;">
-    </canvas>
-  
-  <div style="margin-top:12px; text-align:center;">
+  <canvas id="buildCanvas" width="480" height="480" style="border:1px solid #ccc; background:#fff;"></canvas>
+  <div style="margin-top:12px;">
     <button id="playBackBtn">◀ Back</button>
-    <span id="timerDisplay"
-      style="margin-left:16px; font-size:1.3rem; font-weight:600;">
-      00:00.0
-    </span>
+    <span id="timerDisplay" style="margin-left:16px; font-size:1.3rem; font-weight:600;">00:00.0</span>
   </div>
-
 </div>
 
-
-<div style="
-    padding:20px;
-    border:1px solid #30363d;
-    border-radius:12px;
-    background:#161b22;
-    color:#c9d1d9;
-    font-family:Segoe UI,sans-serif;
-">
-    <h2 style="margin:0;color:#58a6ff;">Project Information</h2>
-
-    <p style="margin:12px 0;">
-        Created by <strong>Nina and Jim Buccigrossi</strong>
-    </p>
-
-    <a href="https://github.com/jimb15122/Kohs"
-       target="_blank"
-       style="
-           color:white;
-           background:#238636;
-           padding:10px 16px;
-           border-radius:6px;
-           text-decoration:none;
-           font-weight:bold;
-       ">
-       ⭐ GitHub Repository
-    </a>
+<div style="padding:20px; border:1px solid #30363d; border-radius:12px; background:#161b22; color:#c9d1d9; font-family:Segoe UI,sans-serif; margin-top:2rem;">
+  <h2 style="margin:0;color:#58a6ff;">Project Information</h2>
+  <p style="margin:12px 0;">Created by <strong>Nina and Jim Buccigrossi</strong></p>
+  <a href="https://github.com/jimb15122/Kohs" target="_blank"
+     style="color:white; background:#238636; padding:10px 16px; border-radius:6px; text-decoration:none; font-weight:bold;">
+    ⭐ GitHub Repository
+  </a>
 </div>
-
 
 <script src="library.js"></script>
 <script>
-// ---------- Library ----------
-
-/*
-const LIBRARY = [
-['Level 1', ['f=none 0%', ['w', 'b'], ['r', 'b']], ['f=none 0%', ['r', 'r'], ['w', 'w']], ['f=none 0%', ['y', 'w'], ['y', 'b']], ['f=none 0%', ['b', 'b'], ['b', 'r']], ['f=none 0%', ['r', 'y'], ['b', 'b']]],
-['Level 2', ['f=horz 20%', ['r//w', 'r//w'], ['w', 'w']], ['f=horz 20%', ['b\\y', 'b\\y'], ['y', 'y']], ['f=horz 20%', ['y', 'y'], ['r\\w', 'r\\w']], ['f=vert 20%', ['r', 'b\\y'], ['r', 'b\\y']], ['f=vert 20%', ['b', 'r\\w'], ['b', 'r\\w']]],
-['Level 3', ['f=diag 50%', ['r//w', 'b\\y'], ['y\\b', 'y']], ['f=diag 50%', ['r', 'r'], ['r', 'r//w']], ['f=diag 50%', ['b//y', 'r\\w'], ['w\\r', 'b//y']], ['f=diag 50%', ['b', 'b'], ['b', 'b//y']], ['f=diag 50%', ['b//y', 'r\\w'], ['w\\r', 'w']]],
-['Level 4', ['f=quad 50%', ['r\\w', 'b', 'r\\w'], ['y', 'y', 'y'], ['r\\w', 'b', 'w\\r']], ['f=quad 50%', ['r', 'r', 'r'], ['r//w', 'w', 'w//r'], ['r', 'r', 'r']], ['f=quad 50%', ['b\\y', 'b//y', 'b\\y'], ['b//y', 'r', 'y//b'], ['b\\y', 'y//b', 'y\\b']], ['f=quad 50%', ['b', 'b', 'b'], ['b//y', 'w', 'y//b'], ['b', 'b', 'b']], ['f=quad 50%', ['b\\y', 'b\\y', 'b\\y'], ['b\\y', 'w', 'y\\b'], ['b\\y', 'y\\b', 'y\\b']]],
-['Level 5', ['f=horz 50%', ['w', 'b\\y', 'w'], ['y', 'y', 'y'], ['r\\w', 'b\\y', 'r\\w']], ['f=horz 50%', ['r//w', 'w', 'r//w'], ['r\\w', 'b', 'r\\w'], ['b\\y', 'b//y', 'b\\y']], ['f=vert 50%', ['b\\y', 'r\\w', 'b'], ['r//w', 'b', 'b'], ['b\\y', 'r\\w', 'b']], ['f=vert 50%', ['b', 'b//y', 'w'], ['b\\y', 'b', 'y'], ['b', 'b//y', 'w']], ['f=horz 50%', ['b\\y', 'b\\y', 'b\\y'], ['b\\y', 'w', 'b\\y'], ['r\\w', 'w', 'r\\w']]],
-['Level 6', ['f=diag 50%', ['r//w', 'b\\y', 'y'], ['y\\b', 'b//y', 'r\\w'], ['y', 'w\\r', 'b//y']], ['f=diag 50%', ['r', 'r', 'r//w'], ['r', 'r//w', 'b'], ['r//w', 'b', 'b//y']], ['f=diag 50%', ['b//y', 'r\\w', 'b//y'], ['w\\r', 'r', 'b//y'], ['b//y', 'b//y', 'b']], ['f=diag 50%', ['b', 'b', 'b//y'], ['b', 'w', 'b\\y'], ['b//y', 'y\\b', 'b']], ['f=diag 50%', ['b//y', 'r\\w', 'w'], ['w\\r', 'b//y', 'w'], ['w', 'w', 'r//w']]],
-['Level 7', ['f=quad 50%', ['r\\w', 'y', 'b', 'r\\w'], ['b', 'y//b', 'b//y', 'b'], ['b\\y', 'b//y', 'w', 'b'], ['r\\w', 'y', 'y', 'w\\r']], ['f=quad 50%', ['r', 'r//w', 'r', 'r'], ['b//y', 'b', 'b', 'y//b'], ['r\\w', 'b', 'w', 'b//y'], ['r', 'w//r', 'r//w', 'r']], ['f=quad 50%', ['b\\y', 'b//y', 'b//y', 'b\\y'], ['r\\w', 'y//b', 'b//y', 'w\\r'], ['r', 'b//y', 'r//w', 'r\\w'], ['b\\y', 'y//b', 'b//y', 'y\\b']], ['f=quad 50%', ['b', 'b//y', 'b', 'b'], ['y', 'w', 'w', 'y'], ['w', 'w', 'r//w', 'y'], ['b', 'y//b', 'b//y', 'b']], ['f=quad 50%', ['b\\y', 'b\\y', 'b\\y', 'b\\y'], ['w', 'w', 'w', 'w'], ['w', 'w', 'r\\w', 'w'], ['b\\y', 'y\\b', 'b\\y', 'y\\b']]],
-['Level 8', ['f=horz 50%', ['w', 'b\\y', 'b\\y', 'w'], ['y', 'b\\y', 'b\\y', 'y'], ['r', 'b\\y', 'b\\y', 'r'], ['b', 'w', 'w', 'b']], ['f=horz 50%', ['r//w', 'w', 'w', 'r//w'], ['r\\w', 'b\\y', 'b\\y', 'r\\w'], ['b', 'b//y', 'b//y', 'b'], ['w', 'b', 'b', 'w']], ['f=vert 50%', ['b\\y', 'r\\w', 'b', 'r//w'], ['b//y', 'b', 'r\\w', 'r//w'], ['b//y', 'b', 'r\\w', 'r//w'], ['b\\y', 'r\\w', 'b', 'r//w']], ['f=vert 50%', ['b', 'b//y', 'w', 'b\\y'], ['b', 'y', 'r//w', 'w'], ['b', 'y', 'r//w', 'w'], ['b', 'b//y', 'w', 'b\\y']], ['f=horz 50%', ['b\\y', 'b\\y', 'b\\y', 'b\\y'], ['b\\y', 'w', 'w', 'b\\y'], ['r\\w', 'w', 'w', 'r\\w'], ['w', 'r\\w', 'r\\w', 'w']]],
-['Level 9', ['f=diag 50%', ['r//w', 'b\\y', 'y', 'b\\y'], ['y\\b', 'r', 'b\\y', 'b'], ['y', 'y\\b', 'w', 'b//y'], ['y\\b', 'b', 'b//y', 'r//w']], ['f=diag 50%', ['r', 'r', 'r//w', 'r\\w'], ['r', 'b//y', 'b\\y', 'b//y'], ['r//w', 'y\\b', 'w', 'b'], ['w\\r', 'b//y', 'b', 'b//y']], ['f=diag 50%', ['b//y', 'r\\w', 'b//y', 'r'], ['w\\r', 'b//y', 'b', 'r\\w'], ['b//y', 'b', 'r//w', 'r'], ['r', 'w\\r', 'r', 'b//y']], ['f=diag 50%', ['b', 'b', 'b//y', 'w'], ['b', 'b//y', 'b\\y', 'r//w'], ['b//y', 'y\\b', 'w', 'r\\w'], ['w', 'r//w', 'w\\r', 'r']], ['f=diag 50%', ['b//y', 'r\\w', 'w', 'b\\y'], ['w\\r', 'r//w', 'r//w', 'r\\w'], ['w', 'r//w', 'w', 'y'], ['y\\b', 'w\\r', 'y', 'b//y']]]
-];
-*/
-
-
-// ---------- Colors & face drawing ----------
-const COLORS = {
-  r: "#c81e1e",
-  w: "#ffffff",
-  b: "#1432a0",
-  y: "#ffe028",
-  g: "#e8e8e8"   // light grey (unused in current play mode, kept for completeness)
-};
+// ---------- Colors & drawing ----------
+const COLORS = { r:"#c81e1e", w:"#ffffff", b:"#1432a0", y:"#ffe028", g:"#e8e8e8" };
 
 function parseFace(code) {
-  if (typeof code !== "string") return { c1: "#ccc", c2: null, dir: null };
+  if (typeof code !== "string") return { c1:"#ccc", c2:null, dir:null };
   if (code.includes("//")) {
-    const [c1, c2] = code.split("//");
-    return { c1: COLORS[c1] || "#ccc", c2: COLORS[c2] || "#ccc", dir: "//" };
+    const [c1,c2] = code.split("//");
+    return { c1:COLORS[c1]||"#ccc", c2:COLORS[c2]||"#ccc", dir:"//" };
   }
   if (code.includes("\\")) {
-    const [c1, c2] = code.split("\\");
-    return { c1: COLORS[c1] || "#ccc", c2: COLORS[c2] || "#ccc", dir: "\\" };
+    const [c1,c2] = code.split("\\");
+    return { c1:COLORS[c1]||"#ccc", c2:COLORS[c2]||"#ccc", dir:"\\" };
   }
-  return { c1: COLORS[code] || "#ccc", c2: null, dir: null };
+  return { c1:COLORS[code]||"#ccc", c2:null, dir:null };
 }
 
 function drawFace(ctx, x, y, size, code) {
   const f = parseFace(code);
-  if (!f.dir) {
-    ctx.fillStyle = f.c1;
-    ctx.fillRect(x, y, size, size);
-    return;
-  }
+  if (!f.dir) { ctx.fillStyle = f.c1; ctx.fillRect(x,y,size,size); return; }
   if (f.dir === "\\") {
-    ctx.beginPath();
-    ctx.moveTo(x, y); ctx.lineTo(x, y + size); ctx.lineTo(x + size, y + size); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y+size); ctx.lineTo(x+size,y+size); ctx.closePath();
     ctx.fillStyle = f.c1; ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(x, y); ctx.lineTo(x + size, y); ctx.lineTo(x + size, y + size); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+size,y); ctx.lineTo(x+size,y+size); ctx.closePath();
     ctx.fillStyle = f.c2; ctx.fill();
   } else {
-    ctx.beginPath();
-    ctx.moveTo(x, y); ctx.lineTo(x + size, y); ctx.lineTo(x, y + size); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+size,y); ctx.lineTo(x,y+size); ctx.closePath();
     ctx.fillStyle = f.c1; ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(x + size, y); ctx.lineTo(x + size, y + size); ctx.lineTo(x, y + size); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(x+size,y); ctx.lineTo(x+size,y+size); ctx.lineTo(x,y+size); ctx.closePath();
     ctx.fillStyle = f.c2; ctx.fill();
   }
 }
 
-// ---------- Layout & rendering ----------
-// Cell size so a tilted gridSpan×gridSpan fills ~95% of the canvas width
-function getCellSize(canvasWidth, gridSpan = 4, scale = 1) {
+function getCellSize(canvasWidth, gridSpan=4, scale=1) {
   const span = Math.max(1, gridSpan);
   return Math.floor((0.95 * canvasWidth) / (span * Math.sqrt(2)) * scale);
 }
-
-function getLayout(canvas, n, m, scale = 1) {
+function getLayout(canvas, n, m, scale=1) {
   const gridSpan = Math.max(n, m, 1);
   const cell = getCellSize(canvas.width, gridSpan, scale);
-  const totalW = m * cell;
-  const totalH = n * cell;
-  const ox = Math.floor((canvas.width - totalW) / 2);
-  const oy = Math.floor((canvas.height - totalH) / 2);
+  const totalW = m * cell, totalH = n * cell;
+  const ox = Math.floor((canvas.width - totalW)/2);
+  const oy = Math.floor((canvas.height - totalH)/2);
   return { cell, totalW, totalH, ox, oy, gridSpan };
 }
-
-function renderPattern(design, scale = 1, canvas = document.getElementById("c")) {
+function renderPattern(design, scale=1, canvas) {
   if (!canvas || !design) return;
-  const flag = (design[0] || "").toString();
+  const flag = (design[0]||"").toString();
   const rows = design.slice(1);
   if (!rows.length) return;
-
   const noBorder = flag.includes("noborder");
   const isDiag = flag.includes("diag");
   const isTilt = flag.includes("tilt");
   const tilt45 = isDiag || isTilt;
-
   const ctx = canvas.getContext("2d");
   const n = rows.length;
   const m = Math.max(...rows.map(r => r.length), 1);
-  const layout = getLayout(canvas, n, m, scale);
-  const { cell, totalW, totalH, ox, oy } = layout;
+  const { cell, totalW, totalH, ox, oy } = getLayout(canvas, n, m, scale);
   const expand = tilt45 ? 0.7 : 0;
-
   ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+  ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.save();
   if (tilt45) {
-    const cx = canvas.width / 2;
-    const cy = canvas.height / 2;
-    ctx.translate(cx, cy);
-    ctx.rotate(isDiag ? Math.PI / 4 : -Math.PI / 4);
-    ctx.translate(-cx, -cy);
+    const cx = canvas.width/2, cy = canvas.height/2;
+    ctx.translate(cx,cy);
+    ctx.rotate(isDiag ? Math.PI/4 : -Math.PI/4);
+    ctx.translate(-cx,-cy);
   }
-
-  for (let i = 0; i < n; i++) {
-    for (let j = 0; j < (rows[i] || []).length; j++) {
-      drawFace(ctx, ox + j * cell - expand / 2, oy + i * cell - expand / 2, cell + expand, rows[i][j]);
-    }
-  }
-
+  for (let i=0; i<n; i++)
+    for (let j=0; j<(rows[i]||[]).length; j++)
+      drawFace(ctx, ox+j*cell-expand/2, oy+i*cell-expand/2, cell+expand, rows[i][j]);
   if (!noBorder) {
     ctx.strokeStyle = "#000";
-    ctx.lineWidth = Math.max(1, Math.round(cell * 0.015));
-    ctx.strokeRect(ox - 1, oy - 1, totalW + 2, totalH + 2);
+    ctx.lineWidth = Math.max(1, Math.round(cell*0.015));
+    ctx.strokeRect(ox-1, oy-1, totalW+2, totalH+2);
   }
   ctx.restore();
 }
 
-// ---------- Face cycling helpers ----------
-const SOLID_CYCLE = ["r", "w", "b", "y"];
-const DIAG_RW = ["r//w", "w\\r", "w//r", "r\\w"];
-const DIAG_BY = ["b//y", "y\\b", "y//b", "b\\y"];
-const SIX_FACES = ["r", "w", "b", "y", "r//w", "b//y"];
+// ---------- Face helpers ----------
+const SOLID_CYCLE = ["r","w","b","y"];
+const DIAG_RW = ["r//w","w\\r","w//r","r\\w"];
+const DIAG_BY = ["b//y","y\\b","y//b","b\\y"];
+const SIX_FACES = ["r","w","b","y","r//w","b//y"];
 
-function isDiagonal(code) {
-  return code && (code.includes("//") || code.includes("\\"));
-}
-
-function rotateCode(code, dir = 1) {
+function isDiagonal(code) { return code && (code.includes("//") || code.includes("\\")); }
+function rotateCode(code, dir=1) {
   if (!isDiagonal(code)) return code;
   const cycle = [...DIAG_RW, ...DIAG_BY];
   const idx = cycle.indexOf(code);
@@ -336,156 +189,228 @@ function rotateCode(code, dir = 1) {
   const local = (idx - group + dir + 4) % 4;
   return cycle[group + local];
 }
-
 function nextOf6(code) {
   const i = SIX_FACES.indexOf(code);
-  return SIX_FACES[(i === -1 ? 0 : i + 1) % 6];
+  return SIX_FACES[(i === -1 ? 0 : i+1) % 6];
 }
-
-function cycleSolid(code) {
-  const i = SOLID_CYCLE.indexOf(code);
-  return SOLID_CYCLE[(i === -1 ? 0 : i + 1) % 4];
-}
-
 function applyHorizontal(code) {
-  //return isDiagonal(code) ? rotateCode(code, 1) : cycleSolid(code);
-  return isDiagonal(code) ? rotateCode(code, 1) : code; // do not cycle solids
+  return isDiagonal(code) ? rotateCode(code, 1) : code;
 }
-
 function randomFace() {
   const all = [...SOLID_CYCLE, ...DIAG_RW, ...DIAG_BY];
-  return all[Math.floor(Math.random() * all.length)];
+  return all[Math.floor(Math.random()*all.length)];
 }
-
-function fillRandomBuild(n, m, flag) {
-  const rows = Array.from({ length: n }, () =>
-    Array.from({ length: m }, () => randomFace())
-  );
+function fillRandom(n, m, flag) {
+  const rows = Array.from({length:n}, () => Array.from({length:m}, () => randomFace()));
   return [flag, ...rows];
 }
 
-// ---------- Play-mode state ----------
-let playActive = false;
-let playTimerId = null;
-let playStart = 0;
-let currentTargetDesign = null;
-let currentTargetRows = null;
-let buildDesign = null;
-let playTilt = false;
-let playTiltDir = 1;
-
-// Drag state for live ring updates
-//let pointerStart = null;
-//let dragAxis = null;       // "v" | "h" once locked
-//let dragOriginal = null;   // face under the start point
-//let dragCell = null;       // {r, c}
-
-function canvasToCell(canvas, clientX, clientY) {
-  const rect = canvas.getBoundingClientRect();
-  const x = (clientX - rect.left) * (canvas.width / rect.width);
-  const y = (clientY - rect.top) * (canvas.height / rect.height);
-
-  let px = x, py = y;
-  if (playTilt) {
-    const cx = canvas.width / 2, cy = canvas.height / 2;
-    const ang = -playTiltDir * Math.PI / 4;
-    const dx = x - cx, dy = y - cy;
-    px = cx + dx * Math.cos(ang) - dy * Math.sin(ang);
-    py = cy + dx * Math.sin(ang) + dy * Math.cos(ang);
+// ---------- PatternGrid class (browse / example / build) ----------
+class PatternGrid {
+  constructor(canvas, opts={}) {
+    this.canvas = canvas;
+    this.scale = opts.scale ?? 1;
+    this.interactive = !!opts.interactive;
+    this.design = null;
+    this.onComplete = opts.onComplete || null;
+    if (this.interactive) this._attachInteraction();
   }
+  setDesign(design) { this.design = design; this.render(); }
+  get rows() { return this.design ? this.design.slice(1) : []; }
+  get flag() { return (this.design?.[0] || "").toString(); }
+  render() { if (this.design) renderPattern(this.design, this.scale, this.canvas); }
 
-  const n = buildDesign.length - 1;
-  const m = buildDesign[1].length;
-  const { cell, ox, oy } = getLayout(canvas, n, m, 1);
-  const c = Math.floor((px - ox) / cell);
-  const r = Math.floor((py - oy) / cell);
-  if (r < 0 || r >= n || c < 0 || c >= m) return null;
-  return { r, c };
-}
-
-function setBuildCell(r, c, code, check = true) {
-  buildDesign[r + 1][c] = code || "g";
-  renderBuild();
-  if (check) checkComplete();
-}
-
-
-function checkComplete() {
-  if (!currentTargetRows || !buildDesign) return;
-  const rows = buildDesign.slice(1);
-  for (let i = 0; i < currentTargetRows.length; i++) {
-    for (let j = 0; j < currentTargetRows[i].length; j++) {
-      if (rows[i][j] !== currentTargetRows[i][j]) return;
+  cellAt(clientX, clientY) {
+    if (!this.design) return null;
+    const rect = this.canvas.getBoundingClientRect();
+    const x = (clientX - rect.left) * (this.canvas.width / rect.width);
+    const y = (clientY - rect.top) * (this.canvas.height / rect.height);
+    let px=x, py=y;
+    const tilt = this.flag.includes("diag") || this.flag.includes("tilt");
+    if (tilt) {
+      const cx=this.canvas.width/2, cy=this.canvas.height/2;
+      const dir = this.flag.includes("diag") ? 1 : -1;
+      const ang = -dir * Math.PI/4;
+      const dx=x-cx, dy=y-cy;
+      px = cx + dx*Math.cos(ang) - dy*Math.sin(ang);
+      py = cy + dx*Math.sin(ang) + dy*Math.cos(ang);
     }
+    const n=this.rows.length, m=Math.max(...this.rows.map(r=>r.length),1);
+    const {cell,ox,oy} = getLayout(this.canvas, n, m, this.scale);
+    const c=Math.floor((px-ox)/cell), r=Math.floor((py-oy)/cell);
+    if (r<0||r>=n||c<0||c>=m) return null;
+    return {r, c, code:this.rows[r][c]};
   }
-  stopPlayTimer();
-  document.getElementById("timerDisplay").style.color = "#238636";
+
+  setCell(r, c, code, check=true) {
+    if (!this.design) return;
+    this.design[r+1][c] = code;
+    this.render();
+    if (check) this.onComplete?.(this.design);
+  }
+
+  _attachInteraction() {
+    const canvas = this.canvas;
+    canvas.style.touchAction = "none";
+    let start = null, cell = null, original = null, pid = null;
+
+    const half = () => {
+      const n = this.rows.length;
+      const m = Math.max(...this.rows.map(r => r.length), 1);
+      return getLayout(canvas, n, m, this.scale).cell / 2;
+    };
+
+    const onDown = e => {
+      if (e.button !== 0) return;
+      const info = this.cellAt(e.clientX, e.clientY);
+      if (!info) return;
+      e.stopPropagation();
+      e.preventDefault();
+      start = { x: e.clientX, y: e.clientY };
+      cell = info;
+      original = info.code;
+      pid = e.pointerId;
+      canvas.setPointerCapture(pid);
+    };
+
+    const onMove = e => {
+      if (!start || e.pointerId !== pid) return;
+      e.stopPropagation();
+      e.preventDefault();
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      const h = half();
+      const stepsV = Math.floor(Math.abs(dy) / h);
+      const stepsH = Math.floor(Math.abs(dx) / h);
+      let code = original;
+      for (let i = 0; i < stepsV; i++) code = nextOf6(code);
+      for (let i = 0; i < stepsH; i++) code = applyHorizontal(code);
+      this.setCell(cell.r, cell.c, code, false);
+    };
+
+    const onUp = e => {
+      if (!start || (e && e.pointerId !== pid)) return;
+      e?.stopPropagation();
+      const dist = Math.hypot((e?.clientX ?? 0) - start.x, (e?.clientY ?? 0) - start.y);
+      if (dist < 8 && cell) {
+        const next = (e?.button === 2) ? applyHorizontal(original) : nextOf6(original);
+        this.setCell(cell.r, cell.c, next, true);
+      } else if (cell) {
+        this.onComplete?.(this.design);
+      }
+      try { canvas.releasePointerCapture(pid); } catch (_) {}
+      start = cell = original = pid = null;
+    };
+
+    canvas.addEventListener("pointerdown", onDown, { passive: false });
+    canvas.addEventListener("pointermove", onMove, { passive: false });
+    canvas.addEventListener("pointerup", onUp);
+    canvas.addEventListener("pointercancel", onUp);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+    // store cleanup under a different name
+    this._cleanup = () => {
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+  }
+
+  destroy() {
+    this._cleanup?.();
+    this._cleanup = null;
+  }
 }
 
-function startPlayTimer() {
-  playStart = performance.now();
-  document.getElementById("timerDisplay").style.color = "";
-  playTimerId = setInterval(() => {
-    const elapsed = (performance.now() - playStart) / 1000;
-    const mm = Math.floor(elapsed / 60);
-    const ss = (elapsed % 60).toFixed(1);
-    document.getElementById("timerDisplay").textContent =
-      `${String(mm).padStart(2, "0")}:${ss.padStart(4, "0")}`;
-  }, 100);
+// ---------- App state ----------
+let currentLevel = 0, currentIndex = 0;
+let browseGrid, exampleGrid, buildGrid;
+let playTimerId = null, playStart = 0, targetRows = null;
+
+function getDesigns() { return LIBRARY[currentLevel].slice(1); }
+
+function showCurrent() {
+  const designs = getDesigns();
+  if (!designs.length) return;
+  currentIndex = ((currentIndex % designs.length) + designs.length) % designs.length;
+  browseGrid.setDesign(designs[currentIndex]);
+  document.getElementById("caption").textContent =
+    `Diagram ${currentIndex+1} of ${designs.length}`;
 }
 
-function stopPlayTimer() {
-  if (playTimerId) clearInterval(playTimerId);
-  playTimerId = null;
-}
-
-function sizePlayCanvas(canvas, fraction = 0.75) {
-  const avail = Math.min(window.innerWidth * 0.92, 520);
+function sizeCanvas(canvas, fraction) {
+  const avail = Math.min(window.innerWidth*0.92, 520);
   const display = Math.floor(avail * fraction);
   canvas.width = canvas.height = display;
   canvas.style.width = display + "px";
 }
 
-function renderSmallTarget(design) {
-  renderPattern(design, 1, document.getElementById("targetSmall"));
+function startTimer() {
+  playStart = performance.now();
+  document.getElementById("timerDisplay").style.color = "";
+  playTimerId = setInterval(() => {
+    const elapsed = (performance.now()-playStart)/1000;
+    const mm = Math.floor(elapsed/60);
+    const ss = (elapsed%60).toFixed(1);
+    document.getElementById("timerDisplay").textContent =
+      `${String(mm).padStart(2,"0")}:${ss.padStart(4,"0")}`;
+  }, 100);
 }
-
-function renderBuild() {
-  renderPattern(buildDesign, 1, document.getElementById("buildCanvas"));
+function stopTimer() {
+  if (playTimerId) clearInterval(playTimerId);
+  playTimerId = null;
 }
 
 function enterPlay() {
   const designs = getDesigns();
   if (!designs.length) return;
   const design = designs[currentIndex];
-  currentTargetDesign = design;
-  currentTargetRows = design.slice(1);
+  targetRows = design.slice(1);
 
-  const flag = (design[0] || "").toString();
-  playTilt = flag.includes("diag") || flag.includes("tilt");
-  playTiltDir = flag.includes("diag") ? 1 : -1;
-
-  const n = currentTargetRows.length;
-  const m = Math.max(...currentTargetRows.map(r => r.length), 1);
-  buildDesign = fillRandomBuild(n, m, flag);
+  const n = targetRows.length;
+  const m = Math.max(...targetRows.map(r => r.length), 1);
+  const flag = (design[0]||"").toString();
+  const randomDesign = fillRandom(n, m, flag);
 
   document.querySelector(".top-controls").style.display = "none";
   document.getElementById("canvas-wrap").style.display = "none";
   document.getElementById("caption").style.display = "none";
   document.querySelector(".roll-wrap").style.display = "none";
   document.getElementById("playMode").style.display = "block";
-  playActive = true;
 
-  sizePlayCanvas(document.getElementById("targetSmall"), 0.35); // smaller target
-  sizePlayCanvas(document.getElementById("buildCanvas"), 0.75);
-  renderSmallTarget(design);
-  renderBuild();
-  startPlayTimer();
+  const targetCanvas = document.getElementById("targetSmall");
+  const buildCanvas = document.getElementById("buildCanvas");
+  sizeCanvas(targetCanvas, 0.30);
+  sizeCanvas(buildCanvas, 1.0);
+
+  exampleGrid = new PatternGrid(targetCanvas);
+  exampleGrid.setDesign(design);
+
+  buildGrid = new PatternGrid(buildCanvas, {
+    interactive: true,
+    onComplete: (d) => {
+      const rows = d.slice(1);
+      for (let i=0; i<targetRows.length; i++)
+        for (let j=0; j<targetRows[i].length; j++)
+          if (rows[i][j] !== targetRows[i][j]) return;
+      stopTimer();
+      document.getElementById("timerDisplay").style.color = "#238636";
+    }
+  });
+  buildGrid.setDesign(randomDesign);
+  startTimer();
 }
 
 function exitPlay() {
-  playActive = false;
-  stopPlayTimer();
+  stopTimer();
+  buildGrid?.destroy();
+  exampleGrid?.destroy();
+  buildGrid = exampleGrid = null;
   document.getElementById("playMode").style.display = "none";
   document.querySelector(".top-controls").style.display = "";
   document.getElementById("canvas-wrap").style.display = "";
@@ -494,240 +419,69 @@ function exitPlay() {
   showCurrent();
 }
 
-
-
-
-// ---------- Button wiring ----------
-document.getElementById("playBtn").onclick = enterPlay;
-document.getElementById("playBackBtn").onclick = exitPlay;
-
-// ---------- Swipe-up to exit play mode ----------
-let playTouchStartY = 0;
-document.addEventListener("touchstart", e => {
-  if (!playActive) return;
-  playTouchStartY = e.touches[0].clientY;
-}, { passive: true });
-
-document.addEventListener("touchend", e => {
-  if (!playActive) return;
-  if (e.changedTouches[0].clientY - playTouchStartY < -70) exitPlay();
-}, { passive: true });
-
-// ---------- Build-canvas drag (with mobile capture) ----------
-const buildCanvas = document.getElementById("buildCanvas");
-buildCanvas.style.touchAction = "none";   // belt-and-suspenders
-
-let pointerStart = null;
-let dragOriginal = null;
-let dragCell = null;
-let activePointerId = null;
-
-function clearDragState() {
-  pointerStart = null;
-  dragOriginal = null;
-  dragCell = null;
-  activePointerId = null;
-}
-
-function applyDragSteps(dx, dy) {
-  if (!dragCell || dragOriginal == null) return;
-  const layout = getLayout(buildCanvas, buildDesign.length - 1, buildDesign[1].length, 1);
-  const half = layout.cell / 2;
-  const stepsV = Math.floor(Math.abs(dy) / half);
-  const stepsH = Math.floor(Math.abs(dx) / half);
-
-  let code = dragOriginal;
-  for (let i = 0; i < stepsV; i++) code = nextOf6(code);
-  for (let i = 0; i < stepsH; i++) code = applyHorizontal(code);
-  setBuildCell(dragCell.r, dragCell.c, code, false);   // no check while dragging
-}
-
-buildCanvas.addEventListener("pointerdown", e => {
-  if (!playActive || e.button !== 0) return;
-  const cellInfo = canvasToCell(buildCanvas, e.clientX, e.clientY);
-  if (!cellInfo) return;
-
-  pointerStart = { x: e.clientX, y: e.clientY };
-  dragCell = cellInfo;
-  dragOriginal = buildDesign[cellInfo.r + 1][cellInfo.c];
-  activePointerId = e.pointerId;
-
-  buildCanvas.setPointerCapture(e.pointerId);
-  e.preventDefault();                       // stop scroll from the very start
-}, { passive: false });
-
-buildCanvas.addEventListener("pointermove", e => {
-  if (!pointerStart || e.pointerId !== activePointerId) return;
-  e.preventDefault();                       // keep the page locked while dragging
-  const dx = e.clientX - pointerStart.x;
-  const dy = e.clientY - pointerStart.y;
-  applyDragSteps(dx, dy);
-}, { passive: false });
-
-function endDrag(e) {
-  if (!pointerStart || (e && e.pointerId !== activePointerId)) return;
-
-  if (dragCell && Math.hypot(e.clientX - pointerStart.x, e.clientY - pointerStart.y) < 8) {
-    const newCode = (e.button === 2)
-      ? applyHorizontal(dragOriginal)
-      : nextOf6(dragOriginal);
-    setBuildCell(dragCell.r, dragCell.c, newCode, true);   // check on click
-  } else if (dragCell) {
-    // final state already written by the last pointermove; just verify it
-    checkComplete();
-  }
-
-  if (activePointerId != null) {
-    try { buildCanvas.releasePointerCapture(activePointerId); } catch (_) {}
-  }
-  clearDragState();
-}
-
-buildCanvas.addEventListener("pointerup", endDrag);
-buildCanvas.addEventListener("pointercancel", endDrag);
-window.addEventListener("pointerup", endDrag);
-window.addEventListener("pointercancel", endDrag);
-
-buildCanvas.addEventListener("contextmenu", e => {
-  e.preventDefault();
-  if (dragCell && dragOriginal != null) {
-    setBuildCell(dragCell.r, dragCell.c, applyHorizontal(dragOriginal));
-  }
-  clearDragState();
-});
-
-
-
-// ---------- Browse-mode UI (unchanged) ----------
-// ... bellDing, getDesigns, showCurrent, setSelect, back/roll/next buttons, showCurrent() ...
-
-// ---------- Bell ding ----------
+// ---------- Bell ----------
 let audioCtx = null;
-function getAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  return audioCtx;
-}
-function bellDing(freq = 880) {
-  const ctx = getAudio();
-  const now = ctx.currentTime;
-  const dur = 1.4;
-  const o1 = ctx.createOscillator();
-  const g1 = ctx.createGain();
-  o1.type = "sine";
-  o1.frequency.value = freq;
-  g1.gain.setValueAtTime(0.0, now);
-  g1.gain.linearRampToValueAtTime(0.35, now + 0.01);
-  g1.gain.exponentialRampToValueAtTime(0.001, now + dur);
-  o1.connect(g1);
-  g1.connect(ctx.destination);
-  o1.start(now);
-  o1.stop(now + dur);
-  const o2 = ctx.createOscillator();
-  const g2 = ctx.createGain();
-  o2.type = "sine";
-  o2.frequency.value = freq * 2.01;
-  g2.gain.setValueAtTime(0.0, now);
-  g2.gain.linearRampToValueAtTime(0.12, now + 0.008);
-  g2.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.7);
-  o2.connect(g2);
-  g2.connect(ctx.destination);
-  o2.start(now);
-  o2.stop(now + dur);
+function bellDing(freq=880) {
+  if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  const ctx = audioCtx, now = ctx.currentTime, dur = 1.4;
+  const o1 = ctx.createOscillator(), g1 = ctx.createGain();
+  o1.type = "sine"; o1.frequency.value = freq;
+  g1.gain.setValueAtTime(0, now);
+  g1.gain.linearRampToValueAtTime(0.35, now+0.01);
+  g1.gain.exponentialRampToValueAtTime(0.001, now+dur);
+  o1.connect(g1); g1.connect(ctx.destination);
+  o1.start(now); o1.stop(now+dur);
+  const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+  o2.type = "sine"; o2.frequency.value = freq*2.01;
+  g2.gain.setValueAtTime(0, now);
+  g2.gain.linearRampToValueAtTime(0.12, now+0.008);
+  g2.gain.exponentialRampToValueAtTime(0.001, now+dur*0.7);
+  o2.connect(g2); g2.connect(ctx.destination);
+  o2.start(now); o2.stop(now+dur);
 }
 
-// ---------- State ----------
-let currentLevel = 0;
-let currentIndex = 0;
+// ---------- Init ----------
+browseGrid = new PatternGrid(document.getElementById("c"));
 
-function getDesigns() {
-  return LIBRARY[currentLevel].slice(1);
-}
-function showCurrent() {
-  const designs = getDesigns();
-  if (!designs.length) return;
-  currentIndex = ((currentIndex % designs.length) + designs.length) % designs.length;
-  renderPattern(designs[currentIndex]);
-  document.getElementById("caption").textContent =
-    `Diagram ${currentIndex + 1} of ${designs.length}`;
-}
-
-// ---------- UI ----------
 const setSelect = document.getElementById("setSelect");
 LIBRARY.forEach((group, i) => {
   const opt = document.createElement("option");
-  opt.value = i;
-  opt.textContent = group[0];
+  opt.value = i; opt.textContent = group[0];
   setSelect.appendChild(opt);
 });
+setSelect.onchange = () => { currentLevel = +setSelect.value; currentIndex = 0; showCurrent(); };
 
-setSelect.onchange = () => {
-  currentLevel = +setSelect.value;
-  currentIndex = 0;
-  showCurrent();
-};
-
-document.getElementById("backBtn").onclick = () => {
-  bellDing(523);
-  currentIndex--;
-  showCurrent();
-};
+document.getElementById("backBtn").onclick = () => { bellDing(523); currentIndex--; showCurrent(); };
 document.getElementById("rollBtn").onclick = () => {
   bellDing(659);
   const designs = getDesigns();
-  if (!designs.length) return;
-  currentIndex = Math.floor(Math.random() * designs.length);
+  if (designs.length) currentIndex = Math.floor(Math.random()*designs.length);
   showCurrent();
 };
-document.getElementById("nextBtn").onclick = () => {
-  bellDing(784);
-  currentIndex++;
-  showCurrent();
-};
+document.getElementById("nextBtn").onclick = () => { bellDing(784); currentIndex++; showCurrent(); };
+
+document.getElementById("playBtn").onclick = enterPlay;
+document.getElementById("playBackBtn").onclick = exitPlay;
 
 showCurrent();
 </script>
 
-
 <script>
-// Swipe anywhere on the page:
-// Swipe Left  = Next
-// Swipe Right = Back
-
-let startX = 0;
-let startY = 0;
-let endX = 0;
-let endY = 0;
-
+// Page-level swipe (browse mode only)
+let startX=0, startY=0;
 const SWIPE_THRESHOLD = 60;
-
-document.addEventListener('touchstart', (e) => {
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-}, { passive: true });
-
-document.addEventListener('touchend', (e) => {
-    endX = e.changedTouches[0].clientX;
-    endY = e.changedTouches[0].clientY;
-
-    const dx = endX - startX;
-    const dy = endY - startY;
-
-    // Ignore short swipes
-    if (Math.abs(dx) < SWIPE_THRESHOLD) return;
-
-    // Ignore mostly vertical movement
-    if (Math.abs(dy) > Math.abs(dx)) return;
-
-    if (dx > 0) {
-        // Swipe Right -> Back
-        document.getElementById('backBtn').click();
-    } else {
-        // Swipe Left -> Next
-        document.getElementById('nextBtn').click();
-    }
-}, { passive: true });
+document.addEventListener("touchstart", e => {
+  if (document.getElementById("playMode").style.display !== "none") return;
+  startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+}, {passive:true});
+document.addEventListener("touchend", e => {
+  if (document.getElementById("playMode").style.display !== "none") return;
+  const dx = e.changedTouches[0].clientX - startX;
+  const dy = e.changedTouches[0].clientY - startY;
+  if (Math.abs(dx) < SWIPE_THRESHOLD || Math.abs(dy) > Math.abs(dx)) return;
+  if (dx > 0) document.getElementById("backBtn").click();
+  else document.getElementById("nextBtn").click();
+}, {passive:true});
 </script>
-
-  
 </body>
 </html>
