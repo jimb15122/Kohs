@@ -86,6 +86,14 @@ body {
     line-height: 1;
     box-shadow: 0 2px 6px rgba(0,0,0,0.08);
   }
+  
+  #buildCanvas {
+    touch-action: none;          /* critical for mobile */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  
   #rollBtn:active {
     transform: scale(0.96);
   }
@@ -395,11 +403,12 @@ function canvasToCell(canvas, clientX, clientY) {
   return { r, c };
 }
 
-function setBuildCell(r, c, code) {
+function setBuildCell(r, c, code, check = true) {
   buildDesign[r + 1][c] = code || "g";
   renderBuild();
-  checkComplete();
+  if (check) checkComplete();
 }
+
 
 function checkComplete() {
   if (!currentTargetRows || !buildDesign) return;
@@ -485,8 +494,28 @@ function exitPlay() {
   showCurrent();
 }
 
-// ---------- Live independent H/V dragging ----------
+
+
+
+// ---------- Button wiring ----------
+document.getElementById("playBtn").onclick = enterPlay;
+document.getElementById("playBackBtn").onclick = exitPlay;
+
+// ---------- Swipe-up to exit play mode ----------
+let playTouchStartY = 0;
+document.addEventListener("touchstart", e => {
+  if (!playActive) return;
+  playTouchStartY = e.touches[0].clientY;
+}, { passive: true });
+
+document.addEventListener("touchend", e => {
+  if (!playActive) return;
+  if (e.changedTouches[0].clientY - playTouchStartY < -70) exitPlay();
+}, { passive: true });
+
+// ---------- Build-canvas drag (with mobile capture) ----------
 const buildCanvas = document.getElementById("buildCanvas");
+buildCanvas.style.touchAction = "none";   // belt-and-suspenders
 
 let pointerStart = null;
 let dragOriginal = null;
@@ -510,11 +539,11 @@ function applyDragSteps(dx, dy) {
   let code = dragOriginal;
   for (let i = 0; i < stepsV; i++) code = nextOf6(code);
   for (let i = 0; i < stepsH; i++) code = applyHorizontal(code);
-  setBuildCell(dragCell.r, dragCell.c, code);
+  setBuildCell(dragCell.r, dragCell.c, code, false);   // no check while dragging
 }
 
 buildCanvas.addEventListener("pointerdown", e => {
-  if (!playActive || e.button !== 0) return;          // left button only for drags
+  if (!playActive || e.button !== 0) return;
   const cellInfo = canvasToCell(buildCanvas, e.clientX, e.clientY);
   if (!cellInfo) return;
 
@@ -522,27 +551,31 @@ buildCanvas.addEventListener("pointerdown", e => {
   dragCell = cellInfo;
   dragOriginal = buildDesign[cellInfo.r + 1][cellInfo.c];
   activePointerId = e.pointerId;
-  buildCanvas.setPointerCapture(e.pointerId);         // guarantees we receive pointerup
-});
+
+  buildCanvas.setPointerCapture(e.pointerId);
+  e.preventDefault();                       // stop scroll from the very start
+}, { passive: false });
 
 buildCanvas.addEventListener("pointermove", e => {
   if (!pointerStart || e.pointerId !== activePointerId) return;
+  e.preventDefault();                       // keep the page locked while dragging
   const dx = e.clientX - pointerStart.x;
   const dy = e.clientY - pointerStart.y;
   applyDragSteps(dx, dy);
-});
+}, { passive: false });
 
 function endDrag(e) {
   if (!pointerStart || (e && e.pointerId !== activePointerId)) return;
 
-  // Pure click (almost no movement)
   if (dragCell && Math.hypot(e.clientX - pointerStart.x, e.clientY - pointerStart.y) < 8) {
     const newCode = (e.button === 2)
       ? applyHorizontal(dragOriginal)
       : nextOf6(dragOriginal);
-    setBuildCell(dragCell.r, dragCell.c, newCode);
+    setBuildCell(dragCell.r, dragCell.c, newCode, true);   // check on click
+  } else if (dragCell) {
+    // final state already written by the last pointermove; just verify it
+    checkComplete();
   }
-  // otherwise the last pointermove already wrote the correct H+V step counts
 
   if (activePointerId != null) {
     try { buildCanvas.releasePointerCapture(activePointerId); } catch (_) {}
@@ -552,36 +585,16 @@ function endDrag(e) {
 
 buildCanvas.addEventListener("pointerup", endDrag);
 buildCanvas.addEventListener("pointercancel", endDrag);
-// Safety net: also catch release outside the canvas
 window.addEventListener("pointerup", endDrag);
 window.addEventListener("pointercancel", endDrag);
 
 buildCanvas.addEventListener("contextmenu", e => {
   e.preventDefault();
-  // right-click = single horizontal step (even if a drag was active)
   if (dragCell && dragOriginal != null) {
     setBuildCell(dragCell.r, dragCell.c, applyHorizontal(dragOriginal));
   }
   clearDragState();
 });
-
-
-
-document.getElementById("playBtn").onclick = enterPlay;
-document.getElementById("playBackBtn").onclick = exitPlay;
-
-//// Swipe-up to exit play mode
-//let playTouchStartY = 0;
-//document.addEventListener("touchstart", e => {
-//  if (!playActive) return;
-//  playTouchStartY = e.touches[0].clientY;
-//}, { passive: true });
-//document.addEventListener("touchend", e => {
-//  if (!playActive) return;
-//  if (e.changedTouches[0].clientY - playTouchStartY < -70) exitPlay();
-//}, { passive: true });
-
-
 
 
 
