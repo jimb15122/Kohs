@@ -387,42 +387,98 @@ class Palette
       canvas.style.border = "1px solid #ccc";
       canvas.style.background = "#fff";
       canvas.style.cursor = "grab";
-      canvas.style.touchAction = "none";   // stops mobile scroll, safe on desktop
-      canvas.draggable = true;
-
+      canvas.style.touchAction = "none";
+      // remove draggable = true; we no longer use native DnD
+    
       const grid = new PatternGrid(canvas);
       grid.setDesign([this.tiltFlag, [code]]);
-
-      // disable bubbling pallet drags back to main document level swipe logic
+    
       canvas.addEventListener("pointerdown", e => e.stopPropagation(), { passive: true });
       canvas.addEventListener("touchstart",  e => e.stopPropagation(), { passive: true });
       canvas.addEventListener("touchend",    e => e.stopPropagation(), { passive: true });
-
-      canvas.addEventListener("dragstart", e =>
+    
+      // custom pointer drag (mouse + touch)
+      let startX, startY, ghost, pid;
+      
+      canvas.addEventListener("pointerdown", e =>
       {
-        e.dataTransfer.setData("text/plain", code);
-        e.dataTransfer.effectAllowed = "copy";
-      
+        if (e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        startX = e.clientX;
+        startY = e.clientY;
+        pid = e.pointerId;
+        canvas.setPointerCapture(pid);
+    
+        // build ghost at build-cell size
         const build = document.getElementById("buildCanvas");
-        if (!build || !buildGrid) return;
-      
-        const n = buildGrid.rows.length;
-        const m = Math.max(...buildGrid.rows.map(r => r.length), 1);
-      
-        // on-screen size of one build cell
-        const rect = build.getBoundingClientRect();
-        const displayedCell = Math.floor(rect.width / m);   // or use layout if you prefer
-      
-        const ghost = document.createElement("canvas");
-        ghost.width = ghost.height = displayedCell;
+        let ghostSize = size; // fallback
+        console.log("palette pointerdown", {
+          hasBuild: !!build,
+          hasBuildGrid: !!buildGrid,
+          hasDesign: !!(buildGrid && buildGrid.design),
+          rows: buildGrid?.rows,
+          scale: buildGrid?.scale
+        });
+        
+        if (build && buildGrid && buildGrid.design)
+        {
+          const n = buildGrid.rows.length;
+          const m = Math.max(...buildGrid.rows.map(r => r.length), 1);
+          const layout = getLayout(build, n, m, buildGrid.scale || 1);
+          console.log("layout", { n, m, layout, canvasWidth: build.width, rect: build.getBoundingClientRect() });
+          ghostSize = layout.cell;
+        }
+        console.log("ghostSize chosen", ghostSize);        
+        
+        
+        ghost = document.createElement("canvas");
+        ghost.width = ghost.height = ghostSize;
+        ghost.style.width = ghostSize + "px";      // ← override the global canvas { width:100% }
+        ghost.style.height = ghostSize + "px";
+        ghost.style.position = "fixed";
+        ghost.style.left = (e.clientX - ghostSize / 2) + "px";
+        ghost.style.top  = (e.clientY - ghostSize / 2) + "px";
+        ghost.style.pointerEvents = "none";
+        ghost.style.zIndex = "9999";
+        ghost.style.opacity = "0.85";        
+        
         const gctx = ghost.getContext("2d");
         gctx.imageSmoothingEnabled = false;
-        gctx.drawImage(canvas, 0, 0, displayedCell, displayedCell);
-      
-        // some browsers still shrink the image; offset keeps it centered
-        e.dataTransfer.setDragImage(ghost, displayedCell / 2, displayedCell / 2);
-      }); // of dragstart
-      
+        gctx.drawImage(canvas, 0, 0, ghostSize, ghostSize);
+        document.body.appendChild(ghost);
+      }, { passive: false });
+
+    
+      canvas.addEventListener("pointermove", e =>
+      {
+        if (e.pointerId !== pid || !ghost) return;
+        e.preventDefault();
+        ghost.style.left = (e.clientX - ghost.width / 2) + "px";
+        ghost.style.top  = (e.clientY - ghost.height / 2) + "px";
+      }, { passive: false });
+    
+      const endDrag = e =>
+      {
+        if (e.pointerId !== pid) return;
+        canvas.releasePointerCapture(pid);
+        if (ghost)
+        {
+          ghost.remove();
+          ghost = null;
+        }
+        // perform drop if released over the build canvas
+        const build = document.getElementById("buildCanvas");
+        if (build && buildGrid)
+        {
+          const cell = buildGrid.cellAt(e.clientX, e.clientY);
+          if (cell) buildGrid.setCell(cell.r, cell.c, code, true);
+        }
+        pid = null;
+      };
+      canvas.addEventListener("pointerup", endDrag);
+      canvas.addEventListener("pointercancel", endDrag);
+    
       this.container.appendChild(canvas);
       this.icons.push(grid);
     }); // of forEach
@@ -486,29 +542,6 @@ function stopTimer() {
 
 let palette = null;
 
-function enablePaletteDrop(buildCanvas, buildGrid) {
-  const over = e => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
-  };
-  const drop = e => {
-    e.preventDefault();
-    e.stopPropagation();
-    const code = e.dataTransfer?.getData("text/plain");
-    console.log("drop", code, e.clientX, e.clientY);   // temporary debug
-    if (!code) return;
-    const cell = buildGrid.cellAt(e.clientX, e.clientY);
-    console.log("cell", cell);                         // temporary debug
-    if (cell) buildGrid.setCell(cell.r, cell.c, code, true);
-  };
-
-  buildCanvas.addEventListener("dragover", over);
-  buildCanvas.addEventListener("drop", drop);
-  // also listen on the parent in case the canvas misses the event
-  buildCanvas.parentElement?.addEventListener("dragover", over);
-  buildCanvas.parentElement?.addEventListener("drop", drop);
-}
 
 
 
@@ -562,7 +595,6 @@ function enterPlay() {
   if (palette) palette.destroy();
   palette = new Palette(paletteEl, tiltFlag);
 
-  enablePaletteDrop(buildCanvas, buildGrid);
   
   
   
